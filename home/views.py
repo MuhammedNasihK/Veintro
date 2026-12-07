@@ -655,7 +655,8 @@ def payment(request):
             return redirect('checkout')
         selected_address = get_object_or_404(Address,id=selected_address_id,user = request.user)
 
-        
+        # CREATE ORDER
+
         order = Order.objects.create(
             user = request.user,
             full_name = selected_address.full_name,
@@ -674,6 +675,8 @@ def payment(request):
         for i in cart_items:
             variant = i.variant
 
+            # CREATE ORDER ITEM
+
             main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
             item_price = variant.discount_price if variant.discount_price > 0 else variant.price
             OrderItem.objects.create(
@@ -685,6 +688,9 @@ def payment(request):
                 quantity = i.quantity,
                 total_amount = item_price * i.quantity
             )
+
+
+        # CREATE PAYMENT
 
         if payment_method == "cod":
             Payment.objects.create(
@@ -750,9 +756,10 @@ def buy_now_payment(request):
         if not buy_now_product.exists():
             return redirect('cart')
 
-        total_amount = 0
-        total_amount = buy_now_product.variant.discount_price if buy_now_product.variant.discount_price > 0 else buy_now_product.variant.price
-        total_amount = total_amount * buy_now_product.quantity
+        for b in buy_now_product:
+            total_amount = 0
+            total_amount = b.variant.discount_price if b.variant.discount_price > 0 else b.variant.price
+            total_amount = total_amount * b.quantity
 
         delivery_charge = 29 if total_amount < 15000 else 0
 
@@ -776,9 +783,71 @@ def buy_now_payment(request):
             payment_method = payment_method
         )
 
+        buy_now_data= get_object_or_404(BuyNow,user=request.user)
+        variant = buy_now_data.variant
+        if variant:
+            main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
+            item_price = variant.discount_price if variant.discount_price > 0 else variant.price
+            order_item = OrderItem.objects.create(
+                order = order,
+                variant = variant,
+                product_name = variant.product.name,
+                product_image = main_image.image if main_image else None,
+                price = item_price,
+                quantity = buy_now_data.quantity,
+                total_amount = item_price * buy_now_data.quantity
+            )
+
+        if payment_method == 'cod':
+            Payment.objects.create(
+                order = order,
+                payment_method = 'Cash on Delivery',
+                payment_status = 'Pending',
+                amount = total_amount
+            )
+
+            order.status = 'Placed'
+            order.save()
+
+            BuyNow.objects.all().delete()
+            del request.session['address_id']
+
+            return redirect('payment_success.html',order_id=order.id)
+
+        razorpay_amount = int(total_amount * 100)
+
+        razorpay_order = razorpay_client.order.create({
+            'amount' : razorpay_amount,
+            'currency' : 'INR',
+            'receipt' : f"order_{order.id}",
+            'payment_capture' : 1
+        })
+
+        Payment.objects.create(
+            order = order,
+            payment_method = payment_method,
+            amount = total_amount,
+            payment_status = 'Pending',
+            razorpay_order_id = razorpay_order['id']
+        )
+
+        context = {
+            'razorpay_key_id' : settings.RAZORPAY_KEY_ID,
+            'razorpay_order_id' : razorpay_order['id'],
+            'amount' : razorpay_amount,
+            'amount_display' : total_amount,
+            'name' : request.user.username,
+            'email' : request.user.email,
+            'phone' : order.mobile_number,
+            'order_id' : order.id,
+            'callback_url' : request.build_absolute_uri(f'/payment/callback/?order_id={order.id}'),
+            'cancel_url' : request.build_absolute_uri(f'/payment/callback/?order_id={order.id}')
+        }
+
+        return render(request,'razorpay_redirect.html',context)
         
         
-    return render(request,"payment.html")
+    return render(request,"buy_now_payment.html")
 
 
 
