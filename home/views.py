@@ -6,6 +6,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from admin_panel.models import *
 from django.db.models import Q,When,Case,F,DecimalField
+from django.db import transaction
 from .models import *
 from .forms import *
 from decimal import Decimal
@@ -655,75 +656,77 @@ def payment(request):
             return redirect('checkout')
         selected_address = get_object_or_404(Address,id=selected_address_id,user = request.user)
 
+        with transaction.atomic():
+
         # CREATE ORDER
 
-        order = Order.objects.create(
-            user = request.user,
-            full_name = selected_address.full_name,
-            mobile_number = selected_address.mobile_number,
-            pincode = selected_address.pincode,
-            flat = selected_address.flat,
-            area = selected_address.area,
-            landmark = selected_address.landmark,
-            city = selected_address.city,
-            state = selected_address.state,
-            total_amount = total_amount,
-            status = 'Pending',
-            payment_method = payment_method
-        )
-
-        for i in cart_items:
-            variant = i.variant
-
-            # CREATE ORDER ITEM
-
-            main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
-            item_price = variant.discount_price if variant.discount_price > 0 else variant.price
-            OrderItem.objects.create(
-                order = order,
-                variant = variant,
-                product_name = variant.product.name,
-                product_image = main_image.image if main_image else None,
-                price = item_price,
-                quantity = i.quantity,
-                total_amount = item_price * i.quantity
+            order = Order.objects.create(
+                user = request.user,
+                full_name = selected_address.full_name,
+                mobile_number = selected_address.mobile_number,
+                pincode = selected_address.pincode,
+                flat = selected_address.flat,
+                area = selected_address.area,
+                landmark = selected_address.landmark,
+                city = selected_address.city,
+                state = selected_address.state,
+                total_amount = total_amount,
+                status = 'Pending',
+                payment_method = payment_method
             )
 
+            for i in cart_items:
+                variant = i.variant
 
-        # CREATE PAYMENT
+                # CREATE ORDER ITEM
 
-        if payment_method == "cod":
+                main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
+                item_price = variant.discount_price if variant.discount_price > 0 else variant.price
+                OrderItem.objects.create(
+                    order = order,
+                    variant = variant,
+                    product_name = variant.product.name,
+                    product_image = main_image.image if main_image else None,
+                    price = item_price,
+                    quantity = i.quantity,
+                    total_amount = item_price * i.quantity
+                )
+
+
+            # CREATE PAYMENT
+
+            if payment_method == "cod":
+                Payment.objects.create(
+                    order = order,
+                    payment_method = 'Cash on Delivery',
+                    payment_status = 'Pending',
+                    amount = total_amount
+                )
+
+                order.status = 'Placed'
+                order.save()
+
+                cart_items.delete()
+                del request.session['address_id']
+
+                return redirect('payment_success',order_id = order.id)
+
+            razorpay_amount = int(total_amount * 100)
+
+            razorpay_order = razorpay_client.order.create({
+                'amount' : razorpay_amount,
+                'currency' : 'INR',
+                'receipt' : f"order_{order.id}",
+                'payment_capture' : 1
+            })
+
             Payment.objects.create(
                 order = order,
-                payment_method = 'Cash on Delivery',
+                payment_method = payment_method,
+                amount = total_amount,
                 payment_status = 'Pending',
-                amount = total_amount
+                razorpay_order_id = razorpay_order['id']
             )
-
-            order.status = 'Placed'
-            order.save()
-
-            cart_items.delete()
-            del request.session['address_id']
-
-            return redirect('payment_success',order_id = order.id)
-
-        razorpay_amount = int(total_amount * 100)
-
-        razorpay_order = razorpay_client.order.create({
-            'amount' : razorpay_amount,
-            'currency' : 'INR',
-            'receipt' : f"order_{order.id}",
-            'payment_capture' : 1
-        })
-
-        Payment.objects.create(
-            order = order,
-            payment_method = payment_method,
-            amount = total_amount,
-            payment_status = 'Pending',
-            razorpay_order_id = razorpay_order['id']
-        )
 
         context = {
             'razorpay_key_id'  : settings.RAZORPAY_KEY_ID,
@@ -768,68 +771,77 @@ def buy_now_payment(request):
             return redirect('buy_now_checkout')
         address = get_object_or_404(Address,id=address_id,user=request.user)
 
-        order = Order.objects.create(
-            user = request.user,
-            full_name = address.full_name,
-            mobile_number = address.mobile_number,
-            pincode = address.pincode,
-            flat = address.flat,
-            area = address.area,
-            landmark = address.landmark,
-            city = address.city,
-            state = address.state,
-            total_amount = total_amount,
-            status = 'Pending',
-            payment_method = payment_method
-        )
+        with transaction.atomic():
 
-        buy_now_data= get_object_or_404(BuyNow,user=request.user)
-        variant = buy_now_data.variant
-        if variant:
-            main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
-            item_price = variant.discount_price if variant.discount_price > 0 else variant.price
-            order_item = OrderItem.objects.create(
-                order = order,
-                variant = variant,
-                product_name = variant.product.name,
-                product_image = main_image.image if main_image else None,
-                price = item_price,
-                quantity = buy_now_data.quantity,
-                total_amount = item_price * buy_now_data.quantity
+            # CREATING ORDER
+
+            order = Order.objects.create(
+                user = request.user,
+                full_name = address.full_name,
+                mobile_number = address.mobile_number,
+                pincode = address.pincode,
+                flat = address.flat,
+                area = address.area,
+                landmark = address.landmark,
+                city = address.city,
+                state = address.state,
+                total_amount = total_amount,
+                status = 'Pending',
+                payment_method = payment_method
             )
 
-        if payment_method == 'cod':
+            buy_now_data= get_object_or_404(BuyNow,user=request.user)
+            variant = buy_now_data.variant
+            if variant:
+                main_image = ProductImage.objects.filter(variant=variant,is_main=True).first()
+                item_price = variant.discount_price if variant.discount_price > 0 else variant.price
+
+                # CREATING ORDER ITEM
+
+                order_item = OrderItem.objects.create(
+                    order = order,
+                    variant = variant,
+                    product_name = variant.product.name,
+                    product_image = main_image.image if main_image else None,
+                    price = item_price,
+                    quantity = buy_now_data.quantity,
+                    total_amount = item_price * buy_now_data.quantity
+                )
+
+            if payment_method == 'cod':
+                Payment.objects.create(
+                    order = order,
+                    payment_method = 'Cash on Delivery',
+                    payment_status = 'Pending',
+                    amount = total_amount
+                )
+
+                order.status = 'Placed'
+                order.save()
+
+                BuyNow.objects.all().delete()
+                del request.session['address_id']
+
+                return redirect('payment_success',order_id = order.id)
+
+            razorpay_amount = int(total_amount * 100)
+
+            razorpay_order = razorpay_client.order.create({
+                'amount' : razorpay_amount,
+                'currency' : 'INR',
+                'receipt' : f"order_{order.id}",
+                'payment_capture' : 1
+            })
+
+            #CREATING PAYMENT
+
             Payment.objects.create(
                 order = order,
-                payment_method = 'Cash on Delivery',
+                payment_method = payment_method,
+                amount = total_amount,
                 payment_status = 'Pending',
-                amount = total_amount
+                razorpay_order_id = razorpay_order['id']
             )
-
-            order.status = 'Placed'
-            order.save()
-
-            BuyNow.objects.all().delete()
-            del request.session['address_id']
-
-            return redirect('payment_success.html',order_id=order.id)
-
-        razorpay_amount = int(total_amount * 100)
-
-        razorpay_order = razorpay_client.order.create({
-            'amount' : razorpay_amount,
-            'currency' : 'INR',
-            'receipt' : f"order_{order.id}",
-            'payment_capture' : 1
-        })
-
-        Payment.objects.create(
-            order = order,
-            payment_method = payment_method,
-            amount = total_amount,
-            payment_status = 'Pending',
-            razorpay_order_id = razorpay_order['id']
-        )
 
         context = {
             'razorpay_key_id' : settings.RAZORPAY_KEY_ID,
