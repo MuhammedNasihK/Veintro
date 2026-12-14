@@ -765,6 +765,7 @@ def buy_now_payment(request):
             total_amount = total_amount * b.quantity
 
         delivery_charge = 29 if total_amount < 15000 else 0
+        total_amount = total_amount + delivery_charge
 
         address_id = request.session.get('address_id')
         if not address_id:
@@ -819,7 +820,7 @@ def buy_now_payment(request):
                 order.status = 'Placed'
                 order.save()
 
-                BuyNow.objects.all().delete()
+                BuyNow.objects.filter(user=request.user).delete()
                 del request.session['address_id']
 
                 return redirect('payment_success',order_id = order.id)
@@ -848,6 +849,7 @@ def buy_now_payment(request):
             'razorpay_order_id' : razorpay_order['id'],
             'amount' : razorpay_amount,
             'amount_display' : total_amount,
+            'payment_method' : payment_method,
             'name' : request.user.username,
             'email' : request.user.email,
             'phone' : order.mobile_number,
