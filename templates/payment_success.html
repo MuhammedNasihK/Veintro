@@ -394,12 +394,12 @@
 
                         <div class="col-6 col-md-3">
                             <div class="info-label">Order Date</div>
-                            <div class="info-value">{{ order.created_at|date:"d M Y" }}</div>
+                            <div class="info-value">{{ order.created_time|date:"d M Y" }}</div>
                         </div>
 
                         <div class="col-6 col-md-3">
                             <div class="info-label">Order Time</div>
-                            <div class="info-value">{{ order.created_at|time:"h:i A" }}</div>
+                            <div class="info-value">{{ order.created_time|time:"h:i A" }}</div>
                         </div>
 
                         <div class="col-6 col-md-3">
@@ -437,7 +437,9 @@
                                 <div class="product-details">Quantity: {{ item.quantity }}</div>
                                 <div class="product-details">Price: ₹{{ item.price|floatformat:2|intcomma }}</div>
                                 {% if item.variant %}
-                                    <div class="product-details">Variant: {{ item.variant }}</div>
+                                    {% for i in product_attributes_list%}
+                                    <div class="product-details">Variant: {{i}}</div>
+                                    {%endfor%}
                                 {% endif %}
                             </div>
 

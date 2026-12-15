@@ -946,9 +946,22 @@ def payment_success(request,order_id):
     order = get_object_or_404(Order,id = order_id,user = request.user)
     items = order.orderitem_set.all()
 
+    product_attributes_list = []
+    orderitem = get_object_or_404(OrderItem,order=order)
+    product_attributes = orderitem.variant.attribute.all()
+
+    for attr in product_attributes:
+        for a in attr.attribute:
+            product_attributes_list.append({
+                a.attribute.name : a.value
+            })
+
+    
+
     context = {
         'order' : order,
-        'items' : items
+        'items' : items,
+        'product_attributes_list' : product_attributes_list
     }
     return render(request,'payment_success.html',context)
 
