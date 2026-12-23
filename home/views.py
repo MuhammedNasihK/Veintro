@@ -941,29 +941,31 @@ def payment_callback(request):
 
 
 @login_required
-def payment_success(request,order_id):
+def payment_success(request, order_id):
 
-    order = get_object_or_404(Order,id = order_id,user = request.user)
-    items = order.orderitem_set.all()
+    order = get_object_or_404(Order, id=order_id, user=request.user)
 
-    product_attributes_list = []
-    orderitem = get_object_or_404(OrderItem,order=order)
-    product_attributes = orderitem.variant.attribute.all()
+    items = list(
+        order.orderitem_set
+        .select_related('variant')
+        .prefetch_related('variant__attribute__attribute')
+    )
 
-    for attr in product_attributes:
-        for a in attr.attribute:
-            product_attributes_list.append({
-                a.attribute.name : a.value
-            })
-
-    
+    # Attach each item's own attributes to that item
+    for item in items:
+        item.attributes_list = []
+        if item.variant:
+            for av in item.variant.attribute.all():
+                item.attributes_list.append({
+                    'name': av.attribute.name,
+                    'value': av.value,
+                })
 
     context = {
-        'order' : order,
-        'items' : items,
-        'product_attributes_list' : product_attributes_list
+        'order': order,
+        'items': items,
     }
-    return render(request,'payment_success.html',context)
+    return render(request, 'payment_success.html', context)
 
 
 def payment_failed(request):

@@ -435,12 +435,10 @@
                             <div class="ms-3 flex-grow-1">
                                 <div class="product-name">{{ item.product_name }}</div>
                                 <div class="product-details">Quantity: {{ item.quantity }}</div>
-                                <div class="product-details">Price: ₹{{ item.price|floatformat:2|intcomma }}</div>
-                                {% if item.variant %}
-                                    {% for i in product_attributes_list%}
-                                    <div class="product-details">Variant: {{i}}</div>
-                                    {%endfor%}
-                                {% endif %}
+                                <div class="product-details">Price: ₹{{ item.price|floatformat:2|intcomma }}</div> 
+                                {% for attr in item.attributes_list %}
+                                    <div class="product-details">{{ attr.name }}: {{ attr.value }}</div>
+                                {% endfor %}
                             </div>
 
                             <!-- TOTAL -->
