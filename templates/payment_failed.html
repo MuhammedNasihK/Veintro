@@ -42,7 +42,10 @@
 
         /* Navbar */
         .navbar {
-            min-height: 72px;
+            height: 72px;
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
             background: linear-gradient(
                 90deg,
                 #16a34a 0%,
@@ -52,10 +55,30 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
+        .container-fluid-custom {
+            width: 100%;
+            max-width: 1320px;
+            padding-inline: 20px;
+            margin-inline: auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .navbar-brand {
+            padding: 0;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            height: 100%;
+            margin-left: -45px;
+        }
+
         .navbar-brand img {
-            height: 48px;
-            width: auto;
+            width: 240px;
+            height: auto;
             object-fit: contain;
+            display: block;
         }
 
         .navbar .nav-link {
@@ -222,6 +245,11 @@
             font-weight: 600;
         }
 
+        @media (max-width: 991.98px) {
+            .navbar-brand { margin-left: -20px; }
+            .navbar-brand img { width: 180px; }
+        }
+
         @media (max-width: 576px) {
             .failed-card {
                 padding: 35px 20px;
@@ -249,7 +277,7 @@
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container">
+        <div class="container-fluid-custom">
 
             <a class="navbar-brand" href="{% url 'home' %}">
                 <img src="{% static 'img/veintro_logo_3d.png' %}"

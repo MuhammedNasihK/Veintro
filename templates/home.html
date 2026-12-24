@@ -139,9 +139,14 @@
             box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
         }
 
-        /* Hero section */
+        /* Hero section (banner) */
+        /* Put your banner image at static/img/banner.webp (or change the file name below).
+           The image fills the whole banner area. */
         .hero-section {
-            background: radial-gradient(circle at top left, #22c55e 0, #0f172a 40%, #020617 100%);
+            background:
+                linear-gradient(90deg, rgba(2, 6, 23, 0.75) 0%, rgba(2, 6, 23, 0.45) 55%, rgba(2, 6, 23, 0.10) 100%),
+                url("{% static 'img/banner.webp' %}") center center / cover no-repeat,
+                radial-gradient(circle at top left, #22c55e 0, #0f172a 40%, #020617 100%);
             color: #f9fafb;
             padding: 70px 0 60px;
         }
@@ -496,6 +501,79 @@
             from { width: 100%; }
             to { width: 0%; }
         }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        /* Large screens: give the banner some height so the image shows */
+        @media (min-width: 992px) {
+            .hero-section {
+                min-height: 460px;
+            }
+        }
+
+        /* Tablets and below */
+        @media (max-width: 991.98px) {
+            .navbar-brand { margin-left: -20px; }
+            .navbar-brand img { width: 180px; }
+
+            .hero-section {
+                padding: 55px 0 45px;
+                background:
+                    linear-gradient(90deg, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.55) 100%),
+                    url("{% static 'img/banner.webp' %}") center center / cover no-repeat,
+                    radial-gradient(circle at top left, #22c55e 0, #0f172a 40%, #020617 100%);
+            }
+            .hero-title { font-size: 2rem; }
+        }
+
+        /* Phones */
+        @media (max-width: 575.98px) {
+            .navbar-brand { margin-left: -10px; }
+            .navbar-brand img { width: 150px; }
+
+            .hero-section { padding: 40px 0 34px; }
+            .hero-title { font-size: 1.6rem; }
+            .hero-subtitle { font-size: 0.88rem; }
+            .hero-badge { font-size: 0.68rem; }
+            .hero-metrics { gap: 1.2rem !important; font-size: 0.76rem; }
+            .hero-metrics strong { font-size: 0.92rem; }
+            .hero-cta-main,
+            .hero-cta-ghost { padding-inline: 18px; font-size: 0.85rem; }
+
+            .category-pill { padding: 8px 12px; font-size: 0.8rem; }
+
+            .section-title { font-size: 1.1rem; }
+            .section-subtitle { font-size: 0.78rem; }
+            section .d-flex.justify-content-between.align-items-center.mb-3 {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .product-img { height: 130px; }
+            .product-body h6 { font-size: 0.84rem; }
+            .product-price { font-size: 0.88rem; }
+            .product-body .badge { font-size: 0.62rem !important; }
+            .btn-cart { font-size: 0.74rem; }
+
+            .promo-banner { padding: 20px 16px; text-align: center; }
+            .promo-banner h4 { font-size: 1.1rem; }
+
+            .floating-alert-container {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                max-width: none;
+                top: 80px;
+            }
+
+            footer .d-flex.justify-content-between {
+                flex-direction: column;
+                gap: 6px;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -638,28 +716,6 @@
                     </div>
                     <div>
                         <strong>24/7</strong><br>Support
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="hero-image-card">
-                    <div class="row g-3">
-                        <div class="col-7 position-relative">
-                            <div class="product-image-wrapper mb-2">
-                                <span class="hero-chip">Featured • Laptop</span>
-                                <img src="{% static 'img/3.webp' %}" alt="Laptop" class="product-img">
-                                <span class="hero-tag">Up to 35% off</span>
-                            </div>
-                        </div>
-                        <div class="col-5 d-flex flex-column justify-content-between">
-                            <div class="product-image-wrapper mb-2">
-                                <img src="{% static 'img/4.webp' %}" alt="Smartphone" class="product-img" style="height:120px;">
-                            </div>
-                            <div class="product-image-wrapper">
-                                <img src="{% static 'img/5.webp' %}" alt="Smart TV" class="product-img" style="height:120px;">
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
