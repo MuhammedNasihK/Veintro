@@ -89,5 +89,13 @@ class ProductImage(models.Model):
     is_main = models.BooleanField(default=False)
 
 
-class HomepageMainBanner(models.Model):
-    banner = models.ImageField(upload_to='main banner')
+class Banners(models.Model):
+    PLACEMENT_CHOICE = (
+        ('Main Banner','Main Banner'),
+        ('Home page middle','Home page middle')
+    )
+
+    banner = models.ImageField(upload_to='banners')
+    title = models.CharField(max_length=250)
+    placement = models.CharField(choices=PLACEMENT_CHOICE)
+    added_date = models.DateTimeField(auto_now_add=True)
