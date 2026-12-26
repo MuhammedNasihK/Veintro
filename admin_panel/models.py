@@ -87,3 +87,7 @@ class ProductImage(models.Model):
     variant = models.ForeignKey(ProductVariant,on_delete=models.CASCADE)
     image = models.ImageField(upload_to='product_image/')
     is_main = models.BooleanField(default=False)
+
+
+class HomepageMainBanner(models.Model):
+    banner = models.ImageField(upload_to='main banner')
