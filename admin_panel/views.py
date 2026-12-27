@@ -171,7 +171,15 @@ def admin_coupons(request):
 def admin_banners(request):
     if 'admin_id' in request.session:
         admin_data = User.objects.get(id = request.session['admin_id'])
-    return render(request,'admin_banners.html',{"admin_data":admin_data})
+
+
+    form = BannerForm()
+
+    context = {
+        'form' : form,
+        'admin_data' : admin_data
+    }
+    return render(request,'admin_banners.html',context)
 
 
 @admin_login_required
