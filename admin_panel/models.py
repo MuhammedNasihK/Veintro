@@ -97,5 +97,5 @@ class Banners(models.Model):
 
     banner = models.ImageField(upload_to='banners')
     title = models.CharField(max_length=250)
-    placement = models.CharField(choices=PLACEMENT_CHOICE)
+    placement = models.CharField(max_length=250,choices=PLACEMENT_CHOICE)
     added_date = models.DateTimeField(auto_now_add=True)

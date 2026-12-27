@@ -61,3 +61,13 @@ SpecificationFormSet = inlineformset_factory(
     extra=23, 
     can_delete=True
 )
+
+class BannerForm(forms.ModelForm):
+    class Meta:
+        model = Banners
+        fields = ['banner','title','placement']
+        widgets = {
+            'banner' : forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
+            'title' : forms.TextInput(attrs={'class' : 'form-control','placeholder' : 'Please enter banner title'}),
+            'placement' : forms.Select(attrs={'class' : 'form-select'}) 
+            }
