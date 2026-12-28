@@ -70,11 +70,16 @@ def home(request):                                                              
 
     brands = Brand.objects.all()
 
+    main_banner = Banners.objects.filter(placement = 'Main Banner').first()
+    home_page_middle_banner = Banners.objects.filter(placement = 'Home page middle').first()
+
     product_count = len(product_list)
     context = {
         'product_list': product_list,
         'brands':brands,
-        'latest_mobiles_list' : latest_mobiles_list
+        'latest_mobiles_list' : latest_mobiles_list,
+        'main_banner' : main_banner,
+        'home page middle_' : home_page_middle_banner
         
     }
     return render(request,'home.html',context)

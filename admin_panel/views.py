@@ -172,8 +172,15 @@ def admin_banners(request):
     if 'admin_id' in request.session:
         admin_data = User.objects.get(id = request.session['admin_id'])
 
+    if request.method == 'POST':
+        form = BannerForm(request.POST,request.FILES)
 
-    form = BannerForm()
+        if form.is_valid():
+            form.save()
+            return redirect('admin_banners')    
+
+    else:
+        form = BannerForm()
 
     context = {
         'form' : form,

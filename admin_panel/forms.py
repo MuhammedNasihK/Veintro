@@ -72,17 +72,17 @@ class BannerForm(forms.ModelForm):
             'placement' : forms.Select(attrs={'class' : 'form-control'}) 
             }
 
-        def clean(self):
-            cleaned_data = super().clean()
-            banner = cleaned_data.get('banner')
-            if not banner:
-                raise forms.ValidationError('Add a Banner')
-            title = cleaned_data.get('title')
-            if not title:
-                raise forms.ValidationError('A title is needed')
-            placement = cleaned_data.get('placement')
-            if not placement:
-                raise forms.ValidationError('Please select the placement')
+    def clean(self):
+        cleaned_data = super().clean()
+        banner = cleaned_data.get('banner')
+        if not banner:
+            raise forms.ValidationError('Add a Banner')
+        title = cleaned_data.get('title')
+        if not title:
+            raise forms.ValidationError('A title is needed')
+        placement = cleaned_data.get('placement')
+        if not placement:
+            raise forms.ValidationError('Please select the placement')
 
-            return cleaned_data
+        return cleaned_data
             
