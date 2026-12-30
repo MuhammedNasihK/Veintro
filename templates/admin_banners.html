@@ -144,8 +144,11 @@
                                     <td>{{ banner.banner.url }}</td>
                                     <td>{{ banner.added_date | date:"d-M-Y"}} {{ banner.added_date | time:"h:i A"}}</td>
                                     <td>
-                                        <button class="btn btn-outline-secondary btn-xs">Edit</button>
-                                        <button class="btn btn-outline-danger btn-xs">Disable</button>
+                                        <form action="" method="POST">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="banner_id" value="{{ banner.id }}">
+                                            <button class="btn btn-outline-danger btn-xs">Delete</button>
+                                        </form>
                                     </td>
                                 </tr>
                             {% endfor %}

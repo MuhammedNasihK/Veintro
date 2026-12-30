@@ -173,8 +173,13 @@ def admin_banners(request):
         admin_data = User.objects.get(id = request.session['admin_id'])
 
     dbBanners = Banners.objects.all()
+    form = BannerForm()
 
     if request.method == 'POST':
+        input = request.POST.get('banner_id')
+        if input:
+            banner = get_object_or_404(Banners,id=input).delete()
+            messages.success(request,"Banner deleted  ")
         form = BannerForm(request.POST,request.FILES)
 
         if form.is_valid():
@@ -187,8 +192,6 @@ def admin_banners(request):
             
             return redirect('admin_banners')    
 
-    else:
-        form = BannerForm()
 
     context = {
         'form' : form,
