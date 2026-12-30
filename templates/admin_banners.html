@@ -116,9 +116,7 @@
                         <div class="section-title">Active banners</div>
                         <div class="section-subtitle">Control what customers see on homepage.</div>
                     </div>
-                    <a href="" class="btn btn-success btn-sm">
-                        <i class="bi bi-plus-lg me-1"></i>New banner
-                    </a>
+                    
                 </div>
                 <div class="admin-card-body">
                     <div class="table-responsive">
@@ -129,64 +127,29 @@
                                 <th>Title</th>
                                 <th>Placement</th>
                                 <th>Link to</th>
-                                <th>Visible</th>
-                                <th>From</th>
-                                <th>To</th>
+                                <th>Upload date</th>
                                 <th>Actions</th>
                             </tr>
                             </thead>
                             <tbody style="font-size:0.82rem;">
-                            <tr>
-                                <td style="width:130px;">
-                                    <div class="banner-thumb">
-                                        <img src="/static/img/banner1.jpg" alt="Banner">
-                                    </div>
-                                </td>
-                                <td>Big screen festival</td>
-                                <td>Homepage hero</td>
-                                <td>/products/tv</td>
-                                <td><span class="badge bg-success-subtle text-success border">Yes</span></td>
-                                <td>2025-12-01</td>
-                                <td>2025-12-31</td>
-                                <td>
-                                    <button class="btn btn-outline-secondary btn-xs">Edit</button>
-                                    <button class="btn btn-outline-danger btn-xs">Disable</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="banner-thumb">
-                                        <img src="/static/img/banner2.jpg" alt="Banner">
-                                    </div>
-                                </td>
-                                <td>Accessories sale</td>
-                                <td>Mid page strip</td>
-                                <td>/products/accessories</td>
-                                <td><span class="badge bg-success-subtle text-success border">Yes</span></td>
-                                <td>2025-11-10</td>
-                                <td>2025-11-30</td>
-                                <td>
-                                    <button class="btn btn-outline-secondary btn-xs">Edit</button>
-                                    <button class="btn btn-outline-danger btn-xs">Disable</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="banner-thumb">
-                                        <img src="/static/img/banner3.jpg" alt="Banner">
-                                    </div>
-                                </td>
-                                <td>Old stock clearance</td>
-                                <td>Bottom promo</td>
-                                <td>/offers</td>
-                                <td><span class="badge bg-secondary-subtle text-secondary border">Hidden</span></td>
-                                <td>2025-10-01</td>
-                                <td>2025-10-31</td>
-                                <td>
-                                    <button class="btn btn-outline-secondary btn-xs">Edit</button>
-                                    <button class="btn btn-outline-success btn-xs">Enable</button>
-                                </td>
-                            </tr>
+                            {% for banner in dbBanners %}
+                                <tr>
+                                    <td style="width:130px;">
+                                        <div class="banner-thumb">
+                                            <img src="{{banner.banner.url}}" alt="Banner">
+                                        </div>
+                                    </td>
+                                    <td>{{ banner.title }}</td>
+                                    <td>{{ banner.placement }}</td>
+                                    <td>{{ banner.banner.url }}</td>
+                                    <td>{{ banner.added_date | date:"d-M-Y"}} {{ banner.added_date | time:"h:i A"}}</td>
+                                    <td>
+                                        <button class="btn btn-outline-secondary btn-xs">Edit</button>
+                                        <button class="btn btn-outline-danger btn-xs">Disable</button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                           
                             </tbody>
                         </table>
                     </div>

@@ -705,9 +705,12 @@
 <section class="hero-section">
 
     <!-- BANNER IMAGE: change the file name here (file goes in static/img/) -->
-
-    <img src="{{ main_banner }}" alt="Main Banner" class="hero-banner-img">
-
+    {% if main_banner %}
+        <img src="{{ main_banner.banner.url }}" alt="Main Banner" class="hero-banner-img">
+    {% else %}
+         <img src="" alt="Main Banner" class="hero-banner-img">
+    {% endif %}
+    
     <div class="container">
         <div class="row mt-4">
             <div class="col-12">

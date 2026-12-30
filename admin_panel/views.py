@@ -172,11 +172,19 @@ def admin_banners(request):
     if 'admin_id' in request.session:
         admin_data = User.objects.get(id = request.session['admin_id'])
 
+    dbBanners = Banners.objects.all()
+
     if request.method == 'POST':
         form = BannerForm(request.POST,request.FILES)
 
         if form.is_valid():
+            placement = form.cleaned_data['placement']
+            if placement == 'Main Banner':
+                Banners.objects.filter(placement = 'Main Banner').delete()
+            elif placement == 'Home page middle':
+                Banners.objects.filter(placement = 'Home page middle').delete()
             form.save()
+            
             return redirect('admin_banners')    
 
     else:
@@ -184,7 +192,8 @@ def admin_banners(request):
 
     context = {
         'form' : form,
-        'admin_data' : admin_data
+        'admin_data' : admin_data,
+        'dbBanners' : dbBanners
     }
     return render(request,'admin_banners.html',context)
 
