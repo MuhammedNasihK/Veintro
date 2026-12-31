@@ -79,7 +79,7 @@ def home(request):                                                              
         'brands':brands,
         'latest_mobiles_list' : latest_mobiles_list,
         'main_banner' : main_banner,
-        'home page middle_' : home_page_middle_banner
+        'home page middle_banner' : home_page_middle_banner
         
     }
     return render(request,'home.html',context)
@@ -984,7 +984,7 @@ def orders(request):
 
     sort = request.GET.get('sort')
     
-    orders = Order.objects.filter(user = request.user).prefetch_related('orderitem_set')
+    orders = Order.objects.filter(user = request.user).prefetch_related('orderitem_set').order_by("-created_time")
 
     if sort == 'placed':
         orders = orders.filter(status='Placed')

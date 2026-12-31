@@ -179,7 +179,7 @@ def admin_banners(request):
         input = request.POST.get('banner_id')
         if input:
             banner = get_object_or_404(Banners,id=input).delete()
-            messages.success(request,"Banner deleted  ")
+            messages.success(request,"Banner deleted...")
         form = BannerForm(request.POST,request.FILES)
 
         if form.is_valid():
@@ -189,7 +189,7 @@ def admin_banners(request):
             elif placement == 'Home page middle':
                 Banners.objects.filter(placement = 'Home page middle').delete()
             form.save()
-            
+            messages.success(request,'Banner added successfully...')
             return redirect('admin_banners')    
 
 

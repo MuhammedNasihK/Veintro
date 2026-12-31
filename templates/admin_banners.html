@@ -20,7 +20,7 @@
         body{font-family:'Poppins',sans-serif;background:var(--admin-bg);color:#111827;}
         .admin-wrapper{min-height:100vh;display:flex;}
         .admin-sidebar{width:250px;background:#fff;border-right:1px solid var(--admin-border);}
-        .admin-main{flex:1;background:#f9fafb;display:flex;flex-direction:column;}
+        .admin-main{flex:1;background:#f9fafb;display:flex;flex-direction:column;min-width:0;}
         .sidebar-brand{padding:14px 18px;border-bottom:1px solid var(--admin-border);}
         .sidebar-nav{padding:8px 8px 16px;}
         .sidebar-section-title{font-size:0.7rem;text-transform:uppercase;color:#9ca3af;padding:10px 10px 4px;}
@@ -37,16 +37,161 @@
         .admin-card-body{padding:14px 16px 16px;}
         .section-title{font-size:0.95rem;font-weight:600;}
         .section-subtitle{font-size:0.8rem;color:var(--admin-muted);}
-        .banner-thumb{border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#f9fafb;}
-        .banner-thumb img{width:100%;height:80px;object-fit:cover;}
+
+        /* Banner preview (matches the 1200x400 / 3:1 banner shape) */
+        .banner-thumb{width:150px;aspect-ratio:3 / 1;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#f9fafb;}
+        .banner-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
         .btn-xs{padding:2px 8px;font-size:0.72rem;border-radius:999px;}
+
+        /* Banner list table */
+        .banner-table th{white-space:nowrap;}
+        .banner-table td{vertical-align:middle;}
+        .banner-table .col-preview{width:170px;}
+        .banner-table .col-title{min-width:140px;font-weight:500;}
+        .banner-table .col-placement{white-space:nowrap;}
+        .banner-table .col-date{white-space:nowrap;color:var(--admin-muted);}
+        .banner-table .col-actions{white-space:nowrap;}
+        .banner-url{display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:var(--admin-muted);}
+
+        /* Floating message (top right, just under the top bar) */
+        .admin-toast-container{
+            position:fixed;
+            top:72px;
+            right:20px;
+            z-index:9999;
+            width:100%;
+            max-width:380px;
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            pointer-events:none;
+        }
+        .admin-toast{
+            position:relative;
+            overflow:hidden;
+            pointer-events:auto;
+            background:rgba(255,255,255,0.97);
+            border:1px solid #e5e7eb;
+            border-left:5px solid #22c55e;
+            border-radius:12px;
+            box-shadow:0 10px 30px rgba(15,23,42,0.14);
+            padding:13px 16px;
+            font-size:0.88rem;
+            font-weight:500;
+            color:#1f2937;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            animation:toastLife 2.4s ease forwards;
+        }
+        .admin-toast.toast-error,
+        .admin-toast.toast-danger{border-left-color:#ef4444;}
+        .admin-toast.toast-warning{border-left-color:#f59e0b;}
+        .admin-toast.toast-info{border-left-color:#3b82f6;}
+        .admin-toast .toast-icon{font-size:1.2rem;display:flex;align-items:center;}
+        .admin-toast .toast-text{flex:1;}
+        .admin-toast .toast-progress{
+            position:absolute;
+            left:0;
+            bottom:0;
+            height:3px;
+            width:100%;
+            background:#22c55e;
+            animation:toastProgress 2s linear forwards;
+        }
+        .admin-toast.toast-error .toast-progress,
+        .admin-toast.toast-danger .toast-progress{background:#ef4444;}
+        .admin-toast.toast-warning .toast-progress{background:#f59e0b;}
+        .admin-toast.toast-info .toast-progress{background:#3b82f6;}
+
+        /* Shows for 2 seconds, then fades out and disappears (no JavaScript needed) */
+        @keyframes toastLife{
+            0%{opacity:0;transform:translateX(40px);visibility:visible;}
+            10%{opacity:1;transform:translateX(0);}
+            85%{opacity:1;transform:translateX(0);visibility:visible;}
+            100%{opacity:0;transform:translateX(40px);visibility:hidden;}
+        }
+        @keyframes toastProgress{
+            from{width:100%;}
+            to{width:0%;}
+        }
+
+        /* Tablet and below: keep the sidebar on top */
         @media(max-width:768px){
             .admin-wrapper{flex-direction:column;}
             .admin-sidebar{width:100%;border-right:none;border-bottom:1px solid var(--admin-border);}
+            .admin-content{padding:14px 12px 24px;}
+            .admin-topbar{padding:10px 14px;}
+            .admin-card-header,.admin-card-body{padding-left:12px;padding-right:12px;}
+
+            /* Banner list becomes stacked cards */
+            .banner-table thead{display:none;}
+            .banner-table,
+            .banner-table tbody{display:block;width:100%;}
+            .banner-table tr{
+                display:block;
+                border:1px solid var(--admin-border);
+                border-radius:12px;
+                padding:10px;
+                margin-bottom:12px;
+                background:#fff;
+            }
+            .banner-table td{
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:12px;
+                border:none;
+                padding:6px 2px;
+                width:auto !important;
+                text-align:right;
+            }
+            .banner-table td::before{
+                content:attr(data-label);
+                font-size:0.72rem;
+                text-transform:uppercase;
+                letter-spacing:0.05em;
+                color:#9ca3af;
+                font-weight:600;
+                text-align:left;
+                flex-shrink:0;
+            }
+            .banner-table td.col-preview{display:block;padding:0 0 8px;}
+            .banner-table td.col-preview::before{display:none;}
+            .banner-table td.col-preview .banner-thumb{width:100%;}
+            .banner-table td.col-actions{justify-content:flex-end;padding-top:8px;}
+            .banner-table td.col-actions::before{display:none;}
+            .banner-table td.col-empty{display:block;text-align:center;}
+            .banner-table td.col-empty::before{display:none;}
+
+            .admin-toast-container{top:12px;right:10px;left:10px;width:auto;max-width:none;}
         }
     </style>
 </head>
 <body>
+
+{% if messages %}
+    <div class="admin-toast-container">
+        {% for message in messages %}
+            <div class="admin-toast toast-{{ message.tags }}" role="alert">
+                <div class="toast-icon">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        <i class="bi bi-exclamation-circle-fill text-danger"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                    {% else %}
+                        <i class="bi bi-info-circle-fill text-primary"></i>
+                    {% endif %}
+                </div>
+                <div class="toast-text">{{ message }}</div>
+                <div class="toast-progress"></div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
 <div class="admin-wrapper">
     <!-- SIDEBAR -->
     <aside class="admin-sidebar d-flex flex-column">
@@ -120,13 +265,13 @@
                 </div>
                 <div class="admin-card-body">
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
+                        <table class="table table-sm align-middle mb-0 banner-table">
                             <thead class="table-light" style="font-size:0.8rem;">
                             <tr>
                                 <th>Preview</th>
                                 <th>Title</th>
                                 <th>Placement</th>
-                                <th>Link to</th>
+                                <th class="d-none d-lg-table-cell">Link to</th>
                                 <th>Upload date</th>
                                 <th>Actions</th>
                             </tr>
@@ -134,22 +279,26 @@
                             <tbody style="font-size:0.82rem;">
                             {% for banner in dbBanners %}
                                 <tr>
-                                    <td style="width:130px;">
+                                    <td class="col-preview" data-label="Preview">
                                         <div class="banner-thumb">
                                             <img src="{{banner.banner.url}}" alt="Banner">
                                         </div>
                                     </td>
-                                    <td>{{ banner.title }}</td>
-                                    <td>{{ banner.placement }}</td>
-                                    <td>{{ banner.banner.url }}</td>
-                                    <td>{{ banner.added_date | date:"d-M-Y"}} {{ banner.added_date | time:"h:i A"}}</td>
-                                    <td>
+                                    <td class="col-title" data-label="Title">{{ banner.title }}</td>
+                                    <td class="col-placement" data-label="Placement">{{ banner.placement }}</td>
+                                    <td class="d-none d-lg-table-cell" data-label="Link to"><span class="banner-url" title="{{ banner.banner.url }}">{{ banner.banner.url }}</span></td>
+                                    <td class="col-date" data-label="Uploaded">{{ banner.added_date | date:"d-M-Y"}} {{ banner.added_date | time:"h:i A"}}</td>
+                                    <td class="col-actions">
                                         <form action="" method="POST">
                                             {% csrf_token %}
                                             <input type="hidden" name="banner_id" value="{{ banner.id }}">
                                             <button class="btn btn-outline-danger btn-xs">Delete</button>
                                         </form>
                                     </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td class="col-empty text-center text-muted py-4" colspan="6">No banners uploaded yet.</td>
                                 </tr>
                             {% endfor %}
                            
