@@ -79,7 +79,7 @@ def home(request):                                                              
         'brands':brands,
         'latest_mobiles_list' : latest_mobiles_list,
         'main_banner' : main_banner,
-        'home page middle_banner' : home_page_middle_banner
+        'home_page_middle_banner' : home_page_middle_banner
         
     }
     return render(request,'home.html',context)
